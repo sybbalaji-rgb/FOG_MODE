@@ -103,7 +103,10 @@ export default function AwsArchitecturePanel({
   const activeIndex = stepOrder.indexOf(awsActiveStep);
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/65 backdrop-blur-xl shadow-xl">
+    <section
+      id="step-aws"
+      className="scroll-mt-20 rounded-2xl border border-slate-800/90 bg-slate-900/65 backdrop-blur-xl shadow-xl"
+    >
       {/* Collapsible Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <button
@@ -115,10 +118,15 @@ export default function AwsArchitecturePanel({
             <Terminal className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-white sm:text-base">
-              AWS Serverless Architecture &amp; Live Event Log
-            </h2>
-            <p className="text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-tech rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                STEP 06
+              </span>
+              <h2 className="text-sm font-bold text-white sm:text-base">
+                AWS Serverless Pipeline &amp; Live Telemetry
+              </h2>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-400">
               Event-driven serverless telemetry reacting to simulator changes
             </p>
           </div>

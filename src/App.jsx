@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import TopNavBar from './components/TopNavBar';
-import JourneyTracker from './components/JourneyTracker';
+import ProgressStepperBar from './components/ProgressStepperBar';
+import JourneySetupCard from './components/JourneySetupCard';
 import SimulatorPanel from './components/SimulatorPanel';
+import JourneyTracker from './components/JourneyTracker';
+import SnsAlertBanner from './components/SnsAlertBanner';
 import AlternativesSection from './components/AlternativesSection';
 import AwsArchitecturePanel from './components/AwsArchitecturePanel';
 import SnsAlertModal from './components/SnsAlertModal';
@@ -21,6 +24,15 @@ function nowTimestamp() {
   return d.toTimeString().slice(0, 8);
 }
 
+const STEP_SECTION_IDS = [
+  'step-journey',
+  'step-simulate',
+  'step-risk',
+  'step-alert',
+  'step-backups',
+  'step-aws',
+];
+
 export default function App() {
   const [selectedPresetId, setSelectedPresetId] = useState(PRESET_ROUTES[0].id);
   const [isCustomMode, setIsCustomMode] = useState(false);
@@ -32,6 +44,8 @@ export default function App() {
   const [train2Delayed60, setTrain2Delayed60] = useState(false);
 
   // Interactive demo feedback states
+  const [activeStepId, setActiveStepId] = useState('step-journey');
+  const [hasSimulatedCheck, setHasSimulatedCheck] = useState(false);
   const [awsActiveStep, setAwsActiveStep] = useState(null);
   const [isSimulatingAws, setIsSimulatingAws] = useState(false);
   const [snsModalOpen, setSnsModalOpen] = useState(false);
@@ -124,6 +138,33 @@ export default function App() {
     };
   }, []);
 
+  // Scroll-spy for the sticky 6-Step Progress Stepper Bar
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveStepId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-96px 0px -55% 0px',
+        threshold: 0.15,
+      }
+    );
+
+    STEP_SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   // Light up AWS pipeline briefly and log updates when parameters change
   useEffect(() => {
     if (isFirstRender.current) {
@@ -197,6 +238,7 @@ export default function App() {
         scheduledArrival: draft.train1Arr,
         platform: 'PF 4',
         coachClass: '3A',
+        quota: 'GN',
       },
       transfer: {
         stationCode: draft.transferCode,
@@ -215,6 +257,7 @@ export default function App() {
         scheduledArrival: '14:30',
         platform: 'PF 2',
         coachClass: 'CC',
+        quota: 'GN',
       },
       alternatives: [],
     };
@@ -231,6 +274,7 @@ export default function App() {
     if (isSimulatingAws) return;
     clearScheduledTimers();
     setIsSimulatingAws(true);
+    setHasSimulatedCheck(true);
 
     const bufStr =
       evaluation.remainingBuffer >= 0
@@ -280,6 +324,7 @@ export default function App() {
     setTrain1BaseDelay(20);
     setFogDensityKey('moderate');
     setTrain2Delayed60(false);
+    setHasSimulatedCheck(false);
     setTdrClaimedRef(null);
     appendLog('EventBridge', 'Simulator reset to baseline winter demo state.');
   };
@@ -323,12 +368,17 @@ export default function App() {
     );
   };
 
-  const handleViewAlternativesFromModal = () => {
-    setSnsModalOpen(false);
-    const el = document.getElementById('alternatives-section');
+  const scrollToBackups = () => {
+    const el = document.getElementById('step-backups');
     if (el) {
+      setActiveStepId('step-backups');
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  const handleViewAlternativesFromModal = () => {
+    setSnsModalOpen(false);
+    scrollToBackups();
   };
 
   return (
@@ -348,39 +398,57 @@ export default function App() {
         riskTone={evaluation.riskTone}
       />
 
-      <main className="relative mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Top Grid: Main Journey Tracker (Left/Top) + Hackathon Live Simulator (Right) */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-8">
-            <JourneyTracker
-              selectedPresetId={selectedPresetId}
-              onSelectPreset={handleSelectPreset}
-              isCustomMode={isCustomMode}
-              onToggleCustomMode={setIsCustomMode}
-              activeRoute={activeRoute}
-              onSaveCustomRoute={handleSaveCustomRoute}
-              evaluation={evaluation}
-              train1BaseDelay={train1BaseDelay}
-              train2Delayed60={train2Delayed60}
-            />
-          </div>
+      {/* Sticky 6-Step Guided Progress Stepper */}
+      <ProgressStepperBar
+        activeStepId={activeStepId}
+        onSelectStep={setActiveStepId}
+        evaluation={evaluation}
+        hasSimulatedCheck={hasSimulatedCheck}
+        awsActiveStep={awsActiveStep}
+      />
 
-          <div className="lg:col-span-4 lg:sticky lg:top-6">
-            <SimulatorPanel
-              train1BaseDelay={train1BaseDelay}
-              onChangeTrain1Delay={setTrain1BaseDelay}
-              fogDensityKey={fogDensityKey}
-              onChangeFogDensity={setFogDensityKey}
-              train2Delayed60={train2Delayed60}
-              onToggleTrain2Delay={setTrain2Delayed60}
-              onSimulateCheck={handleSimulateCheck}
-              isSimulatingAws={isSimulatingAws}
-              onResetDefaults={handleResetDefaults}
-            />
-          </div>
-        </div>
+      <main className="relative mx-auto max-w-7xl space-y-8 px-4 py-7 sm:px-6 lg:px-8">
+        {/* STEP 1 — Journey Registration */}
+        <JourneySetupCard
+          selectedPresetId={selectedPresetId}
+          onSelectPreset={handleSelectPreset}
+          isCustomMode={isCustomMode}
+          onToggleCustomMode={setIsCustomMode}
+          activeRoute={activeRoute}
+          onSaveCustomRoute={handleSaveCustomRoute}
+        />
 
-        {/* Smart Alternative Options & Comparison Matrix */}
+        {/* STEP 2 — Live Fog & Delay Simulator */}
+        <SimulatorPanel
+          train1BaseDelay={train1BaseDelay}
+          onChangeTrain1Delay={setTrain1BaseDelay}
+          fogDensityKey={fogDensityKey}
+          onChangeFogDensity={setFogDensityKey}
+          train2Delayed60={train2Delayed60}
+          onToggleTrain2Delay={setTrain2Delayed60}
+          onSimulateCheck={handleSimulateCheck}
+          isSimulatingAws={isSimulatingAws}
+          onResetDefaults={handleResetDefaults}
+        />
+
+        {/* STEP 3 — Live Timeline & Predictive Risk Engine */}
+        <JourneyTracker
+          activeRoute={activeRoute}
+          evaluation={evaluation}
+          train1BaseDelay={train1BaseDelay}
+          train2Delayed60={train2Delayed60}
+        />
+
+        {/* STEP 4 — Smart Alert Banner / Trigger (SNS Alert Preview Strip) */}
+        <SnsAlertBanner
+          activeRoute={activeRoute}
+          evaluation={evaluation}
+          alternatives={alternatives}
+          onOpenModal={() => setSnsModalOpen(true)}
+          onScrollToBackups={scrollToBackups}
+        />
+
+        {/* STEP 5 — Backup Options & RailOne / TDR Action */}
         <AlternativesSection
           activeRoute={activeRoute}
           alternatives={alternatives}
@@ -392,7 +460,7 @@ export default function App() {
           onClaimTdr={handleClaimTdr}
         />
 
-        {/* AWS Serverless Architecture & Live Event Log */}
+        {/* STEP 6 — AWS Serverless Pipeline & Live Telemetry */}
         <AwsArchitecturePanel
           awsActiveStep={awsActiveStep}
           logs={logs}

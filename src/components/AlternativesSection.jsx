@@ -37,19 +37,22 @@ export default function AlternativesSection({
 
   return (
     <section
-      id="alternatives-section"
-      className={`rounded-2xl border p-5 backdrop-blur-xl transition-all duration-300 ${
+      id="step-backups"
+      className={`scroll-mt-20 rounded-2xl border p-5 backdrop-blur-xl transition-all duration-300 ${
         isAtRisk
           ? evaluation.riskTone === 'red'
             ? 'border-rose-500/45 bg-slate-900/75 shadow-[0_0_35px_rgba(244,63,94,0.14)]'
             : 'border-amber-500/40 bg-slate-900/75 shadow-[0_0_30px_rgba(245,158,11,0.12)]'
-          : 'border-slate-800/90 bg-slate-900/55'
+          : 'border-slate-800/70 bg-slate-900/45 opacity-90'
       }`}
     >
       {/* Section Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono-tech rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+              STEP 05
+            </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
                 isAtRisk
@@ -63,15 +66,15 @@ export default function AlternativesSection({
               <span>
                 {isAtRisk
                   ? 'Proactive Protection Triggered'
-                  : 'Backup Protection Standing By'}
+                  : 'Connection safe — backups unlock automatically if risk rises'}
               </span>
             </span>
             <span className="text-xs text-slate-400">
-              Connected to CRIS RailOne Super App &amp; Official IRCTC Portal
+              CRIS RailOne Super App &amp; Official IRCTC Portal
             </span>
           </div>
           <h2 className="mt-1.5 text-lg font-bold text-white">
-            Smart Alternative Options &amp; IRCTC TDR Protection
+            Backup Options &amp; RailOne / TDR Action
           </h2>
         </div>
 

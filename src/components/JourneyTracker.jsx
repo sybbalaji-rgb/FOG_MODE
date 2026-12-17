@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Train,
   ArrowRight,
@@ -8,12 +8,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   ShieldAlert,
-  SlidersHorizontal,
-  MapPin,
   Ticket,
   Sparkles,
+  Activity,
 } from 'lucide-react';
-import { PRESET_ROUTES } from '../data/routes';
 
 const TONE_STYLES = {
   emerald: {
@@ -43,32 +41,11 @@ const TONE_STYLES = {
 };
 
 export default function JourneyTracker({
-  selectedPresetId,
-  onSelectPreset,
-  isCustomMode,
-  onToggleCustomMode,
   activeRoute,
-  onSaveCustomRoute,
   evaluation,
   train1BaseDelay,
   train2Delayed60,
 }) {
-  const [customDraft, setCustomDraft] = useState({
-    pnr: activeRoute.pnr,
-    fogHotspot: activeRoute.fogHotspot,
-    train1Number: activeRoute.train1.number,
-    train1Name: activeRoute.train1.name,
-    train1From: activeRoute.train1.fromCode,
-    train1Arr: activeRoute.train1.scheduledArrival,
-    transferCode: activeRoute.transfer.stationCode,
-    transferName: activeRoute.transfer.stationName,
-    minTransfer: activeRoute.transfer.minTransferMinutes,
-    train2Number: activeRoute.train2.number,
-    train2Name: activeRoute.train2.name,
-    train2To: activeRoute.train2.toCode,
-    train2Dep: activeRoute.train2.scheduledDeparture,
-  });
-
   const tone = TONE_STYLES[evaluation.riskTone] || TONE_STYLES.emerald;
   const RiskIcon = tone.icon;
 
@@ -78,271 +55,24 @@ export default function JourneyTracker({
   const dashOffset =
     circumference - (evaluation.catchProbability / 100) * circumference;
 
-  const handleOpenCustom = () => {
-    setCustomDraft({
-      pnr: activeRoute.pnr,
-      fogHotspot: activeRoute.fogHotspot,
-      train1Number: activeRoute.train1.number,
-      train1Name: activeRoute.train1.name,
-      train1From: activeRoute.train1.fromCode,
-      train1Arr: activeRoute.train1.scheduledArrival,
-      transferCode: activeRoute.transfer.stationCode,
-      transferName: activeRoute.transfer.stationName,
-      minTransfer: activeRoute.transfer.minTransferMinutes,
-      train2Number: activeRoute.train2.number,
-      train2Name: activeRoute.train2.name,
-      train2To: activeRoute.train2.toCode,
-      train2Dep: activeRoute.train2.scheduledDeparture,
-    });
-    onToggleCustomMode(true);
-  };
-
-  const handleCustomSubmit = (e) => {
-    e.preventDefault();
-    onSaveCustomRoute(customDraft);
-  };
-
   return (
-    <section className="space-y-5">
-      {/* Journey Setup Header Card */}
-      <div className="rounded-2xl border border-slate-800/90 bg-slate-900/65 p-5 backdrop-blur-xl shadow-xl">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
-              <MapPin className="h-3.5 w-3.5" />
-              <span>Journey Setup & Active Connection</span>
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-2.5">
-              <h2 className="text-base font-bold text-white sm:text-lg">
-                {activeRoute.train1.fromCode} → {activeRoute.transfer.stationCode} →{' '}
-                {activeRoute.train2.toCode}
-              </h2>
-              <span className="font-mono-tech rounded-full border border-slate-700 bg-slate-800/90 px-2.5 py-0.5 text-xs text-slate-300">
-                PNR {activeRoute.pnr}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                isCustomMode ? onToggleCustomMode(false) : handleOpenCustom()
-              }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                isCustomMode
-                  ? 'border-sky-400/60 bg-sky-500/20 text-sky-200'
-                  : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600 hover:text-white'
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>{isCustomMode ? 'Viewing Custom Form' : 'Custom Route'}</span>
-            </button>
-          </div>
+    <section id="step-risk" className="scroll-mt-20 space-y-4">
+      {/* Step 03 Section Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-mono-tech rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+            STEP 03
+          </span>
+          <h2 className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
+            <Activity className="h-4 w-4 text-sky-400" />
+            <span>Live Timeline &amp; Predictive Risk Engine</span>
+          </h2>
         </div>
 
-        {/* Preset Route Selector Pills */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {PRESET_ROUTES.map((preset) => {
-            const isSelected = !isCustomMode && selectedPresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onSelectPreset(preset.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-left text-xs font-medium transition-all ${
-                  isSelected
-                    ? 'border-sky-400/60 bg-sky-500/15 text-sky-200 shadow-[0_0_16px_rgba(56,189,248,0.2)]'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Collapsible Custom Route Editor */}
-        {isCustomMode && (
-          <form
-            onSubmit={handleCustomSubmit}
-            className="mt-4 grid gap-3 rounded-xl border border-sky-500/25 bg-slate-950/70 p-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-400">
-                Train 1 No. & Name
-              </label>
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  required
-                  value={customDraft.train1Number}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, train1Number: e.target.value }))
-                  }
-                  placeholder="12309"
-                  className="font-mono-tech w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  required
-                  value={customDraft.train1Name}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, train1Name: e.target.value }))
-                  }
-                  placeholder="Rajdhani Exp"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-400">
-                Origin → Sched. Arrival
-              </label>
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  required
-                  maxLength={5}
-                  value={customDraft.train1From}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({
-                      ...d,
-                      train1From: e.target.value.toUpperCase(),
-                    }))
-                  }
-                  placeholder="PNBE"
-                  className="font-mono-tech w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs uppercase text-white focus:border-sky-400 focus:outline-none"
-                />
-                <input
-                  type="time"
-                  required
-                  value={customDraft.train1Arr}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, train1Arr: e.target.value }))
-                  }
-                  className="font-mono-tech w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-400">
-                Transfer Code & Min Buffer (m)
-              </label>
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  required
-                  maxLength={5}
-                  value={customDraft.transferCode}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({
-                      ...d,
-                      transferCode: e.target.value.toUpperCase(),
-                    }))
-                  }
-                  placeholder="NDLS"
-                  className="font-mono-tech w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs uppercase text-white focus:border-sky-400 focus:outline-none"
-                />
-                <input
-                  type="number"
-                  min={5}
-                  max={90}
-                  required
-                  value={customDraft.minTransfer}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({
-                      ...d,
-                      minTransfer: Number(e.target.value),
-                    }))
-                  }
-                  className="font-mono-tech w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-400">
-                Train 2 No., Dest & Sched. Dep
-              </label>
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  required
-                  value={customDraft.train2Number}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, train2Number: e.target.value }))
-                  }
-                  placeholder="12011"
-                  className="font-mono-tech w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  required
-                  maxLength={5}
-                  value={customDraft.train2To}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({
-                      ...d,
-                      train2To: e.target.value.toUpperCase(),
-                    }))
-                  }
-                  placeholder="CDG"
-                  className="font-mono-tech w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs uppercase text-white focus:border-sky-400 focus:outline-none"
-                />
-                <input
-                  type="time"
-                  required
-                  value={customDraft.train2Dep}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, train2Dep: e.target.value }))
-                  }
-                  className="font-mono-tech w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={customDraft.pnr}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, pnr: e.target.value }))
-                  }
-                  placeholder="PNR Number"
-                  className="font-mono-tech w-36 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  value={customDraft.train2Name}
-                  onChange={(e) =>
-                    setCustomDraft((d) => ({ ...d, train2Name: e.target.value }))
-                  }
-                  placeholder="Train 2 Name"
-                  className="w-48 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onToggleCustomMode(false)}
-                  className="rounded-full border border-slate-700 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-full bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_16px_rgba(56,189,248,0.4)] hover:bg-sky-400"
-                >
-                  Apply Custom Journey
-                </button>
-              </div>
-            </div>
-          </form>
-        )}
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs text-slate-300">
+          <Eye className="h-3.5 w-3.5 text-sky-400" />
+          <span>{evaluation.fog.visibility}</span>
+        </span>
       </div>
 
       {/* Visual Journey Timeline + Connection Risk Gauge */}
@@ -351,11 +81,11 @@ export default function JourneyTracker({
         <div className="xl:col-span-7 rounded-2xl border border-slate-800/90 bg-slate-900/65 p-5 backdrop-blur-xl shadow-xl">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-200">
-              Live Connection Timeline
+              3-Stage Live Connection Timeline
             </h3>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-[11px] text-slate-300">
-              <Eye className="h-3.5 w-3.5 text-sky-400" />
-              <span>{evaluation.fog.visibility}</span>
+            <span className="font-mono-tech text-[11px] text-slate-400">
+              {activeRoute.train1.fromCode} → {activeRoute.transfer.stationCode} →{' '}
+              {activeRoute.train2.toCode}
             </span>
           </div>
 
@@ -368,7 +98,7 @@ export default function JourneyTracker({
                     <Train className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Train 1 • Incoming
                       </span>
@@ -447,7 +177,7 @@ export default function JourneyTracker({
               </div>
 
               <div className="mt-2.5 flex items-center gap-2 text-[11px] text-slate-400">
-                <CloudFog className="h-3.5 w-3.5 text-sky-400 shrink-0" />
+                <CloudFog className="h-3.5 w-3.5 shrink-0 text-sky-400" />
                 <span>
                   Fog Corridor: <strong className="text-slate-200">{activeRoute.fogHotspot}</strong>{' '}
                   • {evaluation.fog.label}
@@ -521,7 +251,7 @@ export default function JourneyTracker({
                     <ArrowRight className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Train 2 • Connecting
                       </span>
@@ -598,7 +328,7 @@ export default function JourneyTracker({
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Connection Risk Engine
+                Radial Connection Risk Gauge
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${tone.badge}`}
@@ -631,7 +361,8 @@ export default function JourneyTracker({
                     strokeDasharray={circumference}
                     strokeDashoffset={dashOffset}
                     style={{
-                      transition: 'stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease',
+                      transition:
+                        'stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease',
                       filter: `drop-shadow(0 0 8px ${tone.stroke}66)`,
                     }}
                   />
@@ -653,7 +384,7 @@ export default function JourneyTracker({
             <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
               <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-sky-300">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Predictive AI Insight</span>
+                <span>AI Predictive Insight</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-300">
                 {evaluation.insight}
@@ -666,7 +397,7 @@ export default function JourneyTracker({
             <div className="rounded-xl border border-slate-800/90 bg-slate-950/70 p-3">
               <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                 <Clock className="h-3.5 w-3.5 text-sky-400" />
-                <span>Chart Prep Window</span>
+                <span>IRCTC 4h Chart Prep</span>
               </div>
               <p className="font-mono-tech mt-1 font-bold text-slate-100">
                 {evaluation.tdr.hoursBeforeChart}h left
